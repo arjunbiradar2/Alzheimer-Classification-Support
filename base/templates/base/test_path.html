@@ -1,0 +1,250 @@
+<!-- templates/prediction_app/test_path.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Image Path - Alzheimer's Model</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-gray-800 mb-4">Test with Image Path</h1>
+            <p class="text-gray-600">Enter the full path to an image file to test the Alzheimer's prediction model</p>
+        </div>
+
+        <!-- Navigation -->
+        <div class="text-center mb-6">
+            <a href="/" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 mr-2">
+                ← Back to Main Test
+            </a>
+        </div>
+
+        <!-- Image Path Input -->
+        <div class="bg-white rounded-lg shadow p-6 mb-6">
+            <h2 class="text-xl font-semibold mb-4">Image Path Testing</h2>
+            
+            <form id="pathForm">
+                <div class="mb-4">
+                    <label for="imagePath" class="block text-sm font-medium text-gray-700 mb-2">
+                        Image File Path:
+                    </label>
+                    <input 
+                        type="text" 
+                        id="imagePath" 
+                        name="image_path"
+                        placeholder="e.g., /path/to/your/brain_scan.jpg or C:\images\scan.png"
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    >
+                    <p class="text-sm text-gray-500 mt-1">
+                        Enter the complete path to your image file (supports PNG, JPG, JPEG)
+                    </p>
+                </div>
+
+                <button 
+                    type="submit" 
+                    class="w-full bg-green-500 text-white py-3 px-6 rounded-lg hover:bg-green-600 transition font-semibold"
+                >
+                    Test Image Path
+                </button>
+            </form>
+        </div>
+
+        <!-- Loading Indicator -->
+        <div id="loading" class="text-center py-8 hidden">
+            <div class="inline-flex items-center px-6 py-3 font-semibold text-blue-600 bg-blue-50 rounded-lg">
+                <svg class="animate-spin -ml-1 mr-3 h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                Analyzing image from path...
+            </div>
+        </div>
+
+        <!-- Results -->
+        <div id="results" class="bg-white rounded-lg shadow p-6 hidden">
+            <h2 class="text-xl font-semibold mb-4 text-green-600">
+                <svg class="inline-block w-6 h-6 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                </svg>
+                Prediction Results
+            </h2>
+            
+            <div class="bg-gray-50 rounded-lg p-6">
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600 font-medium">Image Path:</span>
+                            <code id="resultImagePath" class="text-sm bg-gray-200 px-2 py-1 rounded max-w-xs truncate"></code>
+                        </div>
+                        
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600 font-medium">Prediction:</span>
+                            <span id="resultPrediction" class="px-3 py-1 rounded-full text-sm font-semibold"></span>
+                        </div>
+                        
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600 font-medium">Confidence:</span>
+                            <span id="resultConfidence" class="text-blue-600 font-bold text-lg"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600 font-medium">Class Index:</span>
+                            <span id="resultClassIndex" class="font-mono bg-gray-200 px-2 py-1 rounded"></span>
+                        </div>
+                        
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600 font-medium">Status:</span>
+                            <span class="text-green-600 font-medium">✓ Success</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                <div class="flex">
+                    <div class="flex-shrink-0">
+                        <svg class="h-5 w-5 text-blue-400" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm text-blue-700">
+                            <strong>Note:</strong> This prediction is for research purposes only and should not replace professional medical diagnosis.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Error Message -->
+        <div id="error" class="bg-white rounded-lg shadow p-6 hidden">
+            <h2 class="text-xl font-semibold mb-4 text-red-600">
+                <svg class="inline-block w-6 h-6 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                </svg>
+                Error
+            </h2>
+            
+            <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+                <p id="errorMessage" class="text-red-700"></p>
+            </div>
+            
+            <div class="mt-4 text-sm text-gray-600">
+                <p><strong>Common issues:</strong></p>
+                <ul class="list-disc list-inside mt-2 space-y-1">
+                    <li>File path doesn't exist or is incorrect</li>
+                    <li>Image file is corrupted or not in supported format</li>
+                    <li>Model or labels files are missing</li>
+                    <li>Permission issues accessing the file</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Example Paths -->
+        <div class="bg-white rounded-lg shadow p-6 mt-6">
+            <h2 class="text-xl font-semibold mb-4">Example Paths</h2>
+            <div class="grid md:grid-cols-2 gap-4">
+                <div>
+                    <h3 class="font-semibold text-gray-700 mb-2">Windows:</h3>
+                    <ul class="text-sm text-gray-600 space-y-1">
+                        <li><code class="bg-gray-100 px-2 py-1 rounded">C:\Users\username\Desktop\brain_scan.jpg</code></li>
+                        <li><code class="bg-gray-100 px-2 py-1 rounded">D:\Medical_Images\alzheimer_test.png</code></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-gray-700 mb-2">Mac/Linux:</h3>
+                    <ul class="text-sm text-gray-600 space-y-1">
+                        <li><code class="bg-gray-100 px-2 py-1 rounded">/Users/username/Desktop/brain_scan.jpg</code></li>
+                        <li><code class="bg-gray-100 px-2 py-1 rounded">/home/user/images/test_scan.png</code></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('pathForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const imagePath = document.getElementById('imagePath').value.trim();
+            
+            if (!imagePath) {
+                alert('Please enter an image path');
+                return;
+            }
+
+            // Show loading, hide results/errors
+            document.getElementById('loading').classList.remove('hidden');
+            document.getElementById('results').classList.add('hidden');
+            document.getElementById('error').classList.add('hidden');
+
+            // Create form data
+            const formData = new FormData();
+            formData.append('image_path', imagePath);
+
+            // Get CSRF token
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+            fetch('/test-path/', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-CSRFToken': csrfToken
+                }
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                const contentType = response.headers.get('content-type');
+                if (!contentType || !contentType.includes('application/json')) {
+                    throw new Error('Server returned non-JSON response');
+                }
+                return response.json();
+            })
+            .then(data => {
+                document.getElementById('loading').classList.add('hidden');
+
+                if (data.success) {
+                    // Show results
+                    document.getElementById('resultImagePath').textContent = data.image_path;
+                    document.getElementById('resultImagePath').title = data.image_path; // Full path on hover
+                    
+                    const predictionSpan = document.getElementById('resultPrediction');
+                    predictionSpan.textContent = data.prediction;
+                    predictionSpan.className = `px-3 py-1 rounded-full text-sm font-semibold ${
+                        data.prediction === 'Normal' 
+                            ? 'bg-green-100 text-green-800' 
+                            : 'bg-red-100 text-red-800'
+                    }`;
+                    
+                    document.getElementById('resultConfidence').textContent = data.confidence + '%';
+                    document.getElementById('resultClassIndex').textContent = data.class_index;
+                    
+                    document.getElementById('results').classList.remove('hidden');
+                } else {
+                    // Show error
+                    document.getElementById('errorMessage').textContent = data.error;
+                    document.getElementById('error').classList.remove('hidden');
+                }
+            })
+            .catch(error => {
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('errorMessage').textContent = 'Network error: ' + error.message;
+                document.getElementById('error').classList.remove('hidden');
+            });
+        });
+
+        // Allow Enter key to submit
+        document.getElementById('imagePath').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('pathForm').dispatchEvent(new Event('submit'));
+            }
+        });
+    </script>
+</body>
+</html>

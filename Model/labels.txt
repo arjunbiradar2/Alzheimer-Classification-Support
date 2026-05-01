@@ -1,0 +1,4 @@
+ Mild Dementia
+Moderate Dementia
+Not Demented
+Very Mild Demented

@@ -1,0 +1,620 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alzheimer classification</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
+    <style>
+        .upload-zone {
+            border: 2px dashed #cbd5e0;
+            transition: all 0.3s ease;
+        }
+        .upload-zone:hover {
+            border-color: #4299e1;
+            background-color: #f7fafc;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        #chatWindow {
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .quick-response-btn {
+            transition: all 0.2s ease;
+        }
+
+        .quick-response-btn:hover {
+            transform: translateY(-1px);
+            shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        #chatMessages {
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e0 #f7fafc;
+        }
+
+        #chatMessages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        #chatMessages::-webkit-scrollbar-track {
+            background: #f7fafc;
+        }
+
+        #chatMessages::-webkit-scrollbar-thumb {
+            background: #cbd5e0;
+            border-radius: 3px;
+        }
+
+        #chatMessages::-webkit-scrollbar-thumb:hover {
+            background: #a0aec0;
+        }
+        #chatWindow{
+            height: 550px;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        <h1 class="text-3xl font-bold text-center mb-8">Alzheimer classification</h1>
+        
+        <div class="bg-white rounded-lg shadow p-6 mb-6">
+            <h2 class="text-xl font-semibold mb-4">Model Status</h2>
+            <div id="modelStatus" class="text-gray-600">Loading...</div>
+            <button onclick="checkModelStatus()" class="mt-3 bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">
+                Check Status
+            </button>
+        </div>
+
+        <div class="bg-white rounded-lg shadow p-6 mb-6">
+            <h2 class="text-xl font-semibold mb-4">Upload Image Test</h2>
+            
+            <div class="upload-zone rounded-lg p-8 text-center cursor-pointer mb-4" onclick="document.getElementById('imageInput').click()">
+                <div class="text-gray-500">
+                    <svg class="mx-auto h-12 w-12 mb-4" stroke="currentColor" fill="none" viewBox="0 0 48 48">
+                        <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    <p>Click to select image or drag and drop</p>
+                    <p class="text-sm text-gray-400">PNG, JPG, JPEG supported</p>
+                </div>
+                <input type="file" id="imageInput" accept="image/*" class="hidden">
+            </div>
+
+            <div id="imagePreview" class="mb-4 text-center hidden">
+                <img id="previewImage" class="max-h-64 mx-auto rounded-lg shadow">
+            </div>
+
+            <button id="predictButton" onclick="predictImage()" class="w-full bg-green-500 text-white py-3 rounded-lg hover:bg-green-600 hidden">
+                Analyze Image
+            </button>
+
+            <div id="loading" class="text-center py-4 hidden">
+                <div class="inline-flex items-center px-4 py-2 font-semibold text-sm text-blue-500">
+                    <svg class="animate-spin -ml-1 mr-3 h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Analyzing image...
+                </div>
+            </div>
+
+            <div id="results" class="mt-4 hidden">
+                <div class="bg-gray-50 rounded-lg p-4">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <span class="text-gray-600">Result:</span>
+                            <span id="predictionText" class="ml-2 font-semibold"></span>
+                        </div>
+                        <div>
+                            <span class="text-gray-600">Confidence:</span>
+                            <span id="confidenceText" class="ml-2 font-semibold text-blue-600"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="errorMessage" class="mt-4 p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 hidden"></div>
+        </div>
+
+        <div class="bg-white rounded-lg shadow p-6">
+            <h2 class="text-xl font-semibold mb-4">Test with Image Path</h2>
+            <p class="text-gray-600 mb-4">Enter the full path to an image file on your system:</p>
+            
+            <div class="flex gap-4">
+                <input type="text" id="imagePath" placeholder="/path/to/your/image.jpg" class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                <button onclick="testImagePath()" class="bg-purple-500 text-white px-6 py-2 rounded-lg hover:bg-purple-600">
+                    Test Path
+                </button>
+            </div>
+
+            <div id="pathResults" class="mt-4 hidden">
+                <div class="bg-gray-50 rounded-lg p-4">
+                    <div id="pathResultContent"></div>
+                </div>
+            </div>
+
+            <div id="pathError" class="mt-4 p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 hidden"></div>
+        </div>
+    </div>
+
+    <div id="medicalChatWidget" class="fixed bottom-4 right-4 z-50">
+    <div id="chatButton" class="bg-blue-600 hover:bg-blue-700 text-white p-4 rounded-full shadow-lg cursor-pointer transition-all duration-300 transform hover:scale-105">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+        </svg>
+        <div class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center" id="unreadBadge" style="display: none;">
+            <span id="unreadCount">0</span>
+        </div>
+    </div>
+
+    <div id="chatWindow" class="bg-white rounded-lg shadow-xl w-96 h-[600px] hidden flex-col overflow-hidden border border-gray-200">
+        
+            <div class="bg-gradient-to-r from-blue-600 to-blue-700 text-white p-4 flex justify-between items-center">
+                <div class="flex items-center">
+                    <div class="w-8 h-8 bg-white bg-opacity-20 rounded-full flex items-center justify-center mr-3">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-6-3a2 2 0 11-4 0 2 2 0 014 0zm-2 4a5 5 0 00-4.546 2.916A5.986 5.986 0 0010 16a5.986 5.986 0 004.546-2.084A5 5 0 0010 11z" clip-rule="evenodd"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="font-semibold">Medical Assistant</div>
+                        <div class="text-xs opacity-90">Brain Health Support</div>
+                    </div>
+                </div>
+                <button id="closeChatBtn" class="text-white hover:text-gray-200 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <div id="chatMessages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-gray-50">
+                <div class="flex items-start space-x-2">
+                    <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
+                        <svg class="w-4 h-4 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-6-3a2 2 0 11-4 0 2 2 0 014 0zm-2 4a5 5 0 00-4.546 2.916A5.986 5.986 0 0010 16a5.986 5.986 0 004.546-2.084A5 5 0 0010 11z" clip-rule="evenodd"></path>
+                        </svg>
+                    </div>
+                    <div class="bg-white rounded-lg p-3 shadow-sm border max-w-xs">
+                        <p class="text-sm text-gray-800">Hi! I'm your medical assistant. I can help you understand brain scan results and provide guidance on next steps. How can I help you today?</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="quickResponses" class="px-4 py-2 bg-gray-100 border-t">
+                <div class="flex flex-wrap gap-2">
+                    <button class="quick-response-btn text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded-full hover:bg-blue-200 transition-colors" data-message="What do my scan results mean?">
+                        Results meaning
+                    </button>
+                    <button class="quick-response-btn text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full hover:bg-green-200 transition-colors" data-message="What should I do next?">
+                        Next steps
+                    </button>
+                    <button class="quick-response-btn text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded-full hover:bg-purple-200 transition-colors" data-message="Should I see a doctor?">
+                        See doctor?
+                    </button>
+                </div>
+            </div>
+
+            <div class="p-4 border-t bg-white">
+                <div class="flex space-x-2">
+                    <input 
+                        type="text" 
+                        id="chatInput" 
+                        placeholder="Ask about brain health, results, or next steps..."
+                        class="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        maxlength="500"
+                    >
+                    <button id="sendChatBtn" class="bg-blue-600 text-white p-2 rounded-lg hover:bg-blue-700 transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                        </svg>
+                    </button>
+                </div>
+                <div class="mt-1 text-xs text-gray-500" id="charCount">0/500</div>
+            </div>
+
+            <div id="typingIndicator" class="px-4 py-2 bg-gray-50 border-t hidden">
+                <div class="flex items-center space-x-2 text-sm text-gray-500">
+                    <div class="flex space-x-1">
+                        <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
+                        <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0.1s;"></div>
+                        <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0.2s;"></div>
+                    </div>
+                    <span>Medical assistant is typing...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        function checkModelStatus() {
+            fetch('/model-status/')
+                .then(response => response.json())
+                .then(data => {
+                    let html = `
+                        <div class="space-y-2">
+                            <div><strong>Model Path:</strong> <code class="text-sm bg-gray-100 px-2 py-1 rounded">${data.model_path}</code></div>
+                            <div><strong>Labels Path:</strong> <code class="text-sm bg-gray-100 px-2 py-1 rounded">${data.labels_path}</code></div>
+                            <div><strong>Model Exists:</strong> <span class="px-2 py-1 text-xs rounded ${data.model_exists ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">${data.model_exists ? 'YES' : 'NO'}</span></div>
+                            <div><strong>Labels Exist:</strong> <span class="px-2 py-1 text-xs rounded ${data.labels_exist ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">${data.labels_exist ? 'YES' : 'NO'}</span></div>
+                            <div><strong>TensorFlow:</strong> ${data.tensorflow_version}</div>
+                    `;
+                    
+                    if (data.labels) {
+                        html += `<div><strong>Classes (${data.num_classes}):</strong> ${data.labels.join(', ')}</div>`;
+                    }
+                    
+                    if (data.model_structure) {
+                        html += `
+                            <div><strong>Model Structure:</strong>
+                                <ul class="ml-4 mt-1 text-sm">
+                                    <li>Assets folder: <span class="${data.model_structure.assets_folder ? 'text-green-600' : 'text-red-600'}">${data.model_structure.assets_folder ? '✓' : '✗'}</span></li>
+                                    <li>Variables folder: <span class="${data.model_structure.variables_folder ? 'text-green-600' : 'text-red-600'}">${data.model_structure.variables_folder ? '✓' : '✗'}</span></li>
+                                    <li>saved_model.pb: <span class="${data.model_structure.saved_model_pb ? 'text-green-600' : 'text-red-600'}">${data.model_structure.saved_model_pb ? '✓' : '✗'}</span></li>
+                                </ul>
+                            </div>
+                        `;
+                    }
+                    
+                    html += '</div>';
+                    document.getElementById('modelStatus').innerHTML = html;
+                })
+                .catch(error => {
+                    document.getElementById('modelStatus').innerHTML = `<div class="text-red-600">Error: ${error}</div>`;
+                });
+        }
+
+        document.getElementById('imageInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('previewImage').src = e.target.result;
+                    document.getElementById('imagePreview').classList.remove('hidden');
+                    document.getElementById('predictButton').classList.remove('hidden');
+                    document.getElementById('results').classList.add('hidden');
+                    document.getElementById('errorMessage').classList.add('hidden');
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function predictImage() {
+            const fileInput = document.getElementById('imageInput');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                alert('Please select an image first');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('image', file);
+
+            document.getElementById('loading').classList.remove('hidden');
+            document.getElementById('predictButton').classList.add('hidden');
+            document.getElementById('results').classList.add('hidden');
+            document.getElementById('errorMessage').classList.add('hidden');
+
+            fetch('/predict-image/', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('predictButton').classList.remove('hidden');
+
+                if (data.success) {
+                    document.getElementById('predictionText').textContent = data.prediction;
+                    document.getElementById('predictionText').className = `ml-2 font-semibold px-2 py-1 rounded text-sm ${data.prediction === 'Normal' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`;
+                    document.getElementById('confidenceText').textContent = data.confidence + '%';
+                    document.getElementById('results').classList.remove('hidden');
+                } else {
+                    document.getElementById('errorMessage').textContent = data.error;
+                    document.getElementById('errorMessage').classList.remove('hidden');
+                }
+            })
+            .catch(error => {
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('predictButton').classList.remove('hidden');
+                document.getElementById('errorMessage').textContent = 'Network error: ' + error;
+                document.getElementById('errorMessage').classList.remove('hidden');
+            });
+        }
+
+        function testImagePath() {
+            const imagePath = document.getElementById('imagePath').value;
+            
+            if (!imagePath) {
+                alert('Please enter an image path');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('image_path', imagePath);
+
+            document.getElementById('pathResults').classList.add('hidden');
+            document.getElementById('pathError').classList.add('hidden');
+
+            fetch('/test-path/', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('pathResultContent').innerHTML = `
+                        <div class="space-y-2">
+                            <div><strong>Image Path:</strong> <code class="text-sm bg-gray-100 px-2 py-1 rounded">${data.image_path}</code></div>
+                            <div><strong>Prediction:</strong> <span class="px-2 py-1 rounded text-sm ${data.prediction === 'Normal' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">${data.prediction}</span></div>
+                            <div><strong>Confidence:</strong> <span class="text-blue-600 font-semibold">${data.confidence}%</span></div>
+                            <div><strong>Class Index:</strong> ${data.class_index}</div>
+                        </div>
+                    `;
+                    document.getElementById('pathResults').classList.remove('hidden');
+                } else {
+                    document.getElementById('pathError').textContent = data.error;
+                    document.getElementById('pathError').classList.remove('hidden');
+                }
+            })
+            .catch(error => {
+                document.getElementById('pathError').textContent = 'Network error: ' + error;
+                document.getElementById('pathError').classList.remove('hidden');
+            });
+        }
+
+        checkModelStatus();
+        class MedicalChatWidget {
+    constructor() {
+        this.isOpen = false;
+        this.chatHistory = [];
+        this.currentClassificationResult = null;
+        this.unreadCount = 0;
+        
+        this.initializeElements();
+        this.attachEventListeners();
+        this.loadChatHistory();
+    }
+    
+    initializeElements() {
+        this.chatButton = document.getElementById('chatButton');
+        this.chatWindow = document.getElementById('chatWindow');
+        this.closeChatBtn = document.getElementById('closeChatBtn');
+        this.chatMessages = document.getElementById('chatMessages');
+        this.chatInput = document.getElementById('chatInput');
+        this.sendChatBtn = document.getElementById('sendChatBtn');
+        this.typingIndicator = document.getElementById('typingIndicator');
+        this.unreadBadge = document.getElementById('unreadBadge');
+        this.unreadCountEl = document.getElementById('unreadCount');
+        this.charCount = document.getElementById('charCount');
+        this.quickResponseBtns = document.querySelectorAll('.quick-response-btn');
+    }
+    
+    attachEventListeners() {
+        this.chatButton.addEventListener('click', () => this.toggleChat());
+        this.closeChatBtn.addEventListener('click', () => this.closeChat());
+        this.sendChatBtn.addEventListener('click', () => this.sendMessage());
+        this.chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') this.sendMessage();
+        });
+        this.chatInput.addEventListener('input', () => this.updateCharCount());
+        
+        this.quickResponseBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const message = btn.getAttribute('data-message');
+                this.chatInput.value = message;
+                this.sendMessage();
+            });
+        });
+    }
+    
+    toggleChat() {
+        if (this.isOpen) {
+            this.closeChat();
+        } else {
+            this.openChat();
+        }
+    }
+    
+    openChat() {
+        this.chatWindow.classList.remove('hidden');
+        this.chatWindow.classList.add('flex');
+        this.chatButton.style.display = 'none';
+        this.isOpen = true;
+        this.clearUnreadCount();
+        this.chatInput.focus();
+    }
+    
+    closeChat() {
+        this.chatWindow.classList.add('hidden');
+        this.chatWindow.classList.remove('flex');
+        this.chatButton.style.display = 'block';
+        this.isOpen = false;
+    }
+    
+    updateCharCount() {
+        const count = this.chatInput.value.length;
+        this.charCount.textContent = `${count}/500`;
+        this.charCount.classList.toggle('text-red-500', count > 450);
+    }
+    
+    async sendMessage() {
+        const message = this.chatInput.value.trim();
+        if (!message) return;
+        
+        this.addMessage(message, 'user');
+        this.chatInput.value = '';
+        this.updateCharCount();
+        
+        this.showTyping();
+        
+        try {
+            const response = await fetch('/medical-chat/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    message: message,
+                    history: this.chatHistory,
+                    classification_result: this.currentClassificationResult
+                })
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                this.addMessage(data.response, 'assistant');
+            } else {
+                this.addMessage('Sorry, I encountered an error. Please try again.', 'assistant', true);
+            }
+            
+        } catch (error) {
+            console.error('Chat error:', error);
+            this.addMessage('Sorry, I\'m having trouble connecting right now. Please try again later.', 'assistant', true);
+        } finally {
+            this.hideTyping();
+        }
+    }
+    
+    addMessage(content, type, isError = false) {
+        const messageDiv = document.createElement('div');
+        messageDiv.classList.add('flex', 'items-start', 'space-x-2');
+        
+        if (type === 'user') {
+            messageDiv.classList.add('justify-end');
+            messageDiv.innerHTML = `
+                <div class="bg-blue-600 text-white rounded-lg p-3 max-w-xs">
+                    <p class="text-sm">${this.escapeHtml(content)}</p>
+                </div>
+                <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center flex-shrink-0">
+                    <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"></path>
+                    </svg>
+                </div>
+            `;
+        } else {
+            messageDiv.innerHTML = `
+                <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
+                    <svg class="w-4 h-4 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-6-3a2 2 0 11-4 0 2 2 0 014 0zm-2 4a5 5 0 00-4.546 2.916A5.986 5.986 0 0010 16a5.986 5.986 0 004.546-2.084A5 5 0 0010 11z" clip-rule="evenodd"></path>
+                    </svg>
+                </div>
+                <div class="bg-white rounded-lg p-3 shadow-sm border max-w-xs ${isError ? 'border-red-200 bg-red-50' : ''}">
+                    <p class="text-sm ${isError ? 'text-red-800' : 'text-gray-800'}">${this.formatMessage(content)}</p>
+                </div>
+            `;
+        }
+        
+        this.chatMessages.appendChild(messageDiv);
+        this.scrollToBottom();
+        
+        this.chatHistory.push({ type, content, timestamp: Date.now() });
+        this.saveChatHistory();
+        
+        if (!this.isOpen && type === 'assistant') {
+            this.updateUnreadCount();
+        }
+    }
+    
+    formatMessage(content) {
+        return this.escapeHtml(content)
+            .replace(/\n/g, '<br>')
+            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+            .replace(/\*(.*?)\*/g, '<em>$1</em>');
+    }
+    
+    escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    showTyping() {
+        this.typingIndicator.classList.remove('hidden');
+        this.scrollToBottom();
+    }
+    
+    hideTyping() {
+        this.typingIndicator.classList.add('hidden');
+    }
+    
+    scrollToBottom() {
+        setTimeout(() => {
+            this.chatMessages.scrollTop = this.chatMessages.scrollHeight;
+        }, 100);
+    }
+    
+    updateUnreadCount() {
+        this.unreadCount++;
+        this.unreadCountEl.textContent = this.unreadCount;
+        this.unreadBadge.style.display = 'flex';
+    }
+    
+    clearUnreadCount() {
+        this.unreadCount = 0;
+        this.unreadBadge.style.display = 'none';
+    }
+    
+    saveChatHistory() {
+        try {
+            localStorage.setItem('medicalChatHistory', JSON.stringify(this.chatHistory.slice(-20))); // Keep last 20 messages
+        } catch (e) {
+        }
+    }
+    
+    loadChatHistory() {
+        try {
+            const saved = localStorage.getItem('medicalChatHistory');
+            if (saved) {
+                this.chatHistory = JSON.parse(saved);
+            }
+        } catch (e) {
+        }
+    }
+    
+    setClassificationResult(result) {
+        this.currentClassificationResult = result;
+    }
+    
+    clearHistory() {
+        this.chatHistory = [];
+        this.chatMessages.innerHTML = `
+            <div class="flex items-start space-x-2">
+                <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
+                    <svg class="w-4 h-4 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-6-3a2 2 0 11-4 0 2 2 0 014 0zm-2 4a5 5 0 00-4.546 2.916A5.986 5.986 0 0010 16a5.986 5.986 0 004.546-2.084A5 5 0 0010 11z" clip-rule="evenodd"></path>
+                    </svg>
+                </div>
+                <div class="bg-white rounded-lg p-3 shadow-sm border max-w-xs">
+                    <p class="text-sm text-gray-800">Hi! I'm your medical assistant. I can help you understand brain scan results and provide guidance on next steps. How can I help you today?</p>
+                </div>
+            </div>
+        `;
+        this.saveChatHistory();
+    }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        window.medicalChat = new MedicalChatWidget();
+    });
+
+    function updateChatWithClassification(prediction, confidence) {
+        if (window.medicalChat) {
+            window.medicalChat.setClassificationResult({
+                prediction: prediction,
+                confidence: confidence
+            });
+        }
+    }
+
+    </script>
+</body>
+</html>

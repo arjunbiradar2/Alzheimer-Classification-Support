@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brain Scan Analysis - Alzheimer Classification</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
+    <style>
+        .upload-zone {
+            border: 2px dashed #cbd5e0;
+            transition: all 0.3s ease;
+        }
+        .upload-zone:hover {
+            border-color: #4299e1;
+            background-color: #f7fafc;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        #chatMessages {
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e0 #f7fafc;
+        }
+        #chatMessages::-webkit-scrollbar {
+            width: 6px;
+        }
+        #chatMessages::-webkit-scrollbar-track {
+            background: #f7fafc;
+        }
+        #chatMessages::-webkit-scrollbar-thumb {
+            background: #cbd5e0;
+            border-radius: 3px;
+        }
+        #chatMessages::-webkit-scrollbar-thumb:hover {
+            background: #a0aec0;
+        }
+        .quick-response-btn {
+            transition: all 0.2s ease;
+        }
+        .quick-response-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center">
+                    <a href="/" class="flex items-center">
+                        <div class="w-8 h-8 bg-blue-500 rounded-md flex items-center justify-center mr-3">
+                            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5a2 2 0 012-2h4a2 2 0 012 2v2H8V5z"></path>
+                            </svg>
+                        </div>
+                        <h1 class="text-xl font-bold text-gray-900">Alzheimer Classification</h1>
+                    </a>
+                </div>
+                <nav class="flex space-x-4">
+                    <a href="/analysis/" class="bg-blue-100 text-blue-700 px-3 py-2 rounded-md text-sm font-medium">Analysis</a>
+                    <a href="/medical-chat/" class="text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium">Medical Chat</a>
+                    <a href="/system-status/" class="text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium">System Status</a>
+                    <a href="/profile/" class="text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium">Profile</a>
+                    <a href="/logout/" class="text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium">Logout</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Page Header -->
+        <div class="mb-8">
+            <div class="flex items-center mb-4">
+                <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mr-4">
+                    <svg class="w-7 h-7 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-900">Brain Scan Analysis</h1>
+                    <p class="text-gray-600">Upload and analyze brain scan images using A classification</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Image Analysis Section -->
+        <div class="bg-white rounded-lg shadow p-8 fade-in">
+            <div class="mb-6">
+                <h2 class="text-xl font-semibold text-gray-900 mb-2">Upload Brain Scan</h2>
+                <p class="text-gray-600">Select a brain scan image for AI analysis : PNG, JPG, JPEG (Max 10MB)</p>
+            </div>
+
+            <div class="upload-zone rounded-lg p-12 text-center mb-6 cursor-pointer" onclick="document.getElementById('imageInput').click()">
+                <div class="text-gray-500">
+                    <svg class="mx-auto h-16 w-16 mb-4" stroke="currentColor" fill="none" viewBox="0 0 48 48">
+                        <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    <p class="text-xl font-medium mb-2">Click to select image or drag and drop</p>
+                    <p class="text-sm text-gray-400">PNG, JPG, JPEG supported • Max 10MB</p>
+                </div>
+                <input type="file" id="imageInput" accept="image/*" class="hidden">
+            </div>
+
+            <!-- Test with Path Option -->
+            <div class="bg-gray-50 rounded-lg p-6 mb-8">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-semibold text-gray-900">Alternative: Test with Image Path</h3>
+                    <button id="togglePathMode" class="bg-gray-600 text-white px-4 py-2 rounded-lg hover:bg-gray-700 transition-colors text-sm">
+                        <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 4V2a1 1 0 011-1h8a1 1 0 011 1v2m-9 0h10m-9 0V1m10 3V1m0 3l1 1v16a2 2 0 01-2 2H6a2 2 0 01-2-2V8l1-1z"></path>
+                        </svg>
+                        Use Image Path
+                    </button>
+                </div>
+
+                <div id="pathInputSection" class="hidden">
+                    <form id="pathForm" class="space-y-4">
+                        <div>
+                            <label for="imagePath" class="block text-sm font-medium text-gray-700 mb-2">
+                                Image File Path:
+                            </label>
+                            <input
+                                type="text"
+                                id="imagePath"
+                                name="image_path"
+                                placeholder="e.g., C:\images\brain_scan.jpg or /path/to/scan.png"
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            >
+                            <p class="text-sm text-gray-500 mt-1">
+                                Enter the complete path to your image file (supports PNG, JPG, JPEG)
+                            </p>
+                        </div>
+
+                        <button
+                            type="submit"
+                            class="w-full bg-blue-600 text-white py-3 px-6 rounded-lg hover:bg-blue-700 transition-colors font-medium"
+                        >
+                            <svg class="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                            </svg>
+                            Test Image Path
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div id="imagePreview" class="mb-6 text-center hidden">
+                <div class="bg-gray-50 rounded-lg p-6 inline-block">
+                    <img id="previewImage" class="max-h-80 mx-auto rounded-lg shadow-lg border mb-4">
+                    <button id="predictButton" onclick="predictImage()" class="bg-blue-600 text-white px-8 py-3 rounded-lg hover:bg-blue-700 transition-colors font-medium">
+                        Analyze Scan
+                    </button>
+                </div>
+            </div>
+
+            <div id="loading" class="text-center py-12 hidden">
+                <div class="inline-flex items-center px-6 py-4 font-semibold text-sm text-blue-600 bg-blue-50 rounded-lg">
+                    <svg class="animate-spin -ml-1 mr-3 h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Analyzing brain scan...
+                </div>
+            </div>
+
+            <div id="results" class="bg-gray-50 rounded-lg p-8 hidden">
+                <div class="text-center mb-6">
+                    <div class="inline-flex items-center px-6 py-3 rounded-full text-lg font-medium" id="resultBadge">
+                        <!-- Result badge will be inserted here -->
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                    <div class="bg-white p-6 rounded-lg shadow-sm border">
+                        <p class="text-sm text-gray-600 mb-2">Prediction</p>
+                        <p class="text-2xl font-bold text-gray-900" id="predictionText">-</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-sm border">
+                        <p class="text-sm text-gray-600 mb-2">Confidence</p>
+                        <p class="text-2xl font-bold text-blue-600" id="confidenceText">-</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-sm border">
+                        <p class="text-sm text-gray-600 mb-2">Class Index</p>
+                        <p class="text-2xl font-bold text-gray-900" id="classIndexText">-</p>
+                    </div>
+                </div>
+                <div class="text-center">
+                    <button onclick="openChatModal()" class="inline-flex items-center px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                        </svg>
+                        Get Medical Assistance
+                    </button>
+                </div>
+            </div>
+
+            <div id="errorMessage" class="mt-6 p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 hidden">
+                <div class="flex items-center">
+                    <svg class="w-6 h-6 mr-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span id="errorText"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentClassificationResult = null;
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeEventListeners();
+        });
+
+        function initializeEventListeners() {
+            // Image upload
+            document.getElementById('imageInput').addEventListener('change', handleImageUpload);
+
+            // Drag and drop
+            const uploadZone = document.querySelector('.upload-zone');
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                uploadZone.addEventListener(eventName, preventDefaults, false);
+            });
+
+            ['dragenter', 'dragover'].forEach(eventName => {
+                uploadZone.addEventListener(eventName, highlight, false);
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                uploadZone.addEventListener(eventName, unhighlight, false);
+            });
+
+            uploadZone.addEventListener('drop', handleDrop, false);
+
+            // Path mode toggle
+            document.getElementById('togglePathMode').addEventListener('click', togglePathMode);
+
+            // Path form submission
+            document.getElementById('pathForm').addEventListener('submit', handlePathSubmit);
+        }
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        function highlight() {
+            document.querySelector('.upload-zone').classList.add('border-blue-500', 'bg-blue-50');
+        }
+
+        function unhighlight() {
+            document.querySelector('.upload-zone').classList.remove('border-blue-500', 'bg-blue-50');
+        }
+
+        function handleDrop(e) {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+
+            if (files.length > 0) {
+                document.getElementById('imageInput').files = files;
+                handleImageUpload({ target: { files: files } });
+            }
+        }
+
+        function handleImageUpload(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('previewImage').src = e.target.result;
+                    document.getElementById('imagePreview').classList.remove('hidden');
+                    document.getElementById('results').classList.add('hidden');
+                    document.getElementById('errorMessage').classList.add('hidden');
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function predictImage() {
+            const fileInput = document.getElementById('imageInput');
+            const file = fileInput.files[0];
+
+            if (!file) {
+                alert('Please select an image first');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('image', file);
+
+            // Show loading
+            document.getElementById('loading').classList.remove('hidden');
+            document.getElementById('predictButton').disabled = true;
+            document.getElementById('results').classList.add('hidden');
+            document.getElementById('errorMessage').classList.add('hidden');
+
+            fetch('/predict-image/', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('predictButton').disabled = false;
+
+                if (data.success) {
+                    // Update results
+                    const prediction = data.prediction;
+                    const confidence = data.confidence;
+                    const classIndex = data.class_index;
+                    const isNormal = prediction.toLowerCase() === 'normal' || prediction.toLowerCase() === 'non-demented';
+
+                    document.getElementById('predictionText').textContent = prediction;
+                    document.getElementById('confidenceText').textContent = confidence + '%';
+                    document.getElementById('classIndexText').textContent = classIndex;
+
+                    // Update result badge
+                    const badge = document.getElementById('resultBadge');
+                    badge.className = `inline-flex items-center px-6 py-3 rounded-full text-lg font-medium ${
+                        isNormal ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+                    }`;
+                    badge.innerHTML = `
+                        <svg class="w-6 h-6 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="${isNormal ? 'M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z' : 'M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z'}" clip-rule="evenodd"></path>
+                        </svg>
+                        ${prediction}
+                    `;
+
+                    document.getElementById('results').classList.remove('hidden');
+
+                    // Store result for potential use in chat
+                    currentClassificationResult = data;
+                    localStorage.setItem('classificationResult', JSON.stringify(data));
+                } else {
+                    document.getElementById('errorMessage').textContent = data.error;
+                    document.getElementById('errorMessage').classList.remove('hidden');
+                }
+            })
+            .catch(error => {
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('predictButton').disabled = false;
+                document.getElementById('errorMessage').textContent = 'Network error: ' + error;
+                document.getElementById('errorMessage').classList.remove('hidden');
+            });
+        }
+
+        function togglePathMode() {
+            const pathSection = document.getElementById('pathInputSection');
+            const toggleButton = document.getElementById('togglePathMode');
+
+            if (pathSection.classList.contains('hidden')) {
+                pathSection.classList.remove('hidden');
+                toggleButton.innerHTML = `
+                    <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                    Hide Path Input
+                `;
+                toggleButton.className = 'bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors text-sm';
+            } else {
+                pathSection.classList.add('hidden');
+                toggleButton.innerHTML = `
+                    <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 4V2a1 1 0 011-1h8a1 1 0 011 1v2m-9 0h10m-9 0V1m10 3V1m0 3l1 1v16a2 2 0 01-2 2H6a2 2 0 01-2-2V8l1-1z"></path>
+                    </svg>
+                    Use Image Path
+                `;
+                toggleButton.className = 'bg-gray-600 text-white px-4 py-2 rounded-lg hover:bg-gray-700 transition-colors text-sm';
+            }
+        }
+
+        function handlePathSubmit(e) {
+            e.preventDefault();
+
+            const imagePath = document.getElementById('imagePath').value.trim();
+
+            if (!imagePath) {
+                showError('Please enter an image path');
+                return;
+            }
+
+            // Show loading
+            document.getElementById('loading').classList.remove('hidden');
+            document.getElementById('results').classList.add('hidden');
+            document.getElementById('errorMessage').classList.add('hidden');
+
+            // Send path to server
+            fetch('/test-path/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': getCSRFToken()
+                },
+                body: `image_path=${encodeURIComponent(imagePath)}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('loading').classList.add('hidden');
+
+                if (data.success) {
+                    // Update results
+                    const prediction = data.prediction;
+                    const confidence = data.confidence;
+                    const classIndex = data.class_index;
+                    const isNormal = prediction.toLowerCase() === 'normal' || prediction.toLowerCase() === 'non-demented';
+
+                    document.getElementById('predictionText').textContent = prediction;
+                    document.getElementById('confidenceText').textContent = confidence + '%';
+                    document.getElementById('classIndexText').textContent = classIndex;
+
+                    // Update result badge
+                    const badge = document.getElementById('resultBadge');
+                    badge.className = `inline-flex items-center px-6 py-3 rounded-full text-lg font-medium ${
+                        isNormal ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+                    }`;
+                    badge.innerHTML = `
+                        <svg class="w-6 h-6 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="${isNormal ? 'M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z' : 'M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z'}" clip-rule="evenodd"></path>
+                        </svg>
+                        ${prediction}
+                    `;
+
+                    document.getElementById('results').classList.remove('hidden');
+
+                    // Store result for potential use in chat
+                    currentClassificationResult = data;
+                    localStorage.setItem('classificationResult', JSON.stringify(data));
+                } else {
+                    showError(data.error || 'An error occurred during analysis');
+                }
+            })
+            .catch(error => {
+                document.getElementById('loading').classList.add('hidden');
+                showError('Network error: ' + error.message);
+            });
+        }
+
+        function getCSRFToken() {
+            // Get CSRF token from cookie
+            const name = 'csrftoken';
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        function showError(message) {
+            document.getElementById('errorText').textContent = message;
+            document.getElementById('errorMessage').classList.remove('hidden');
+        }
+
+        // Chat Modal Functions
+        function openChatModal() {
+            document.getElementById('chatModal').classList.remove('hidden');
+            document.getElementById('chatModal').classList.add('flex');
+            // Load classification result if available
+            const storedResult = localStorage.getItem('classificationResult');
+            if (storedResult) {
+                chatClassificationResult = JSON.parse(storedResult);
+            }
+            initializeChat();
+            // Add click outside to close
+            document.getElementById('chatModal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeChatModal();
+                }
+            });
+        }
+
+        function closeChatModal() {
+            document.getElementById('chatModal').classList.add('hidden');
+            document.getElementById('chatModal').classList.remove('flex');
+        }
+
+        // Chat variables
+        let chatHistory = [];
+        let chatClassificationResult = null;
+
+        function initializeChat() {
+            // Chat input
+            document.getElementById('chatInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendChatMessage();
+                }
+            });
+
+            document.getElementById('chatInput').addEventListener('input', updateChatCharCount);
+
+            document.getElementById('sendChatBtn').addEventListener('click', () => sendChatMessage());
+
+            // Quick chat buttons
+            document.querySelectorAll('.quick-response-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const message = this.getAttribute('data-message');
+                    sendChatMessage(message);
+                });
+            });
+        }
+
+        function sendChatMessage(message = null) {
+            const input = document.getElementById('chatInput');
+            const text = message || input.value.trim();
+
+            if (!text) return;
+
+            // Add user message to chat
+            addMessageToChat(text, 'user');
+            chatHistory.push({type: 'user', content: text});
+
+            // Clear input
+            if (!message) input.value = '';
+            updateChatCharCount();
+
+            // Show typing indicator
+            document.getElementById('typingIndicator').classList.remove('hidden');
+
+            // Send to server
+            fetch('/medical-chat-api/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    message: text,
+                    history: chatHistory.slice(-6), // Last 6 messages
+                    classification_result: chatClassificationResult
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('typingIndicator').classList.add('hidden');
+
+                if (data.success) {
+                    addMessageToChat(data.response, 'assistant');
+                    chatHistory.push({type: 'assistant', content: data.response});
+                } else {
+                    addMessageToChat('Sorry, I encountered an error. Please try again.', 'assistant');
+                }
+            })
+            .catch(error => {
+                document.getElementById('typingIndicator').classList.add('hidden');
+                addMessageToChat('Network error. Please check your connection and try again.', 'assistant');
+                console.error('Chat error:', error);
+            });
+        }
+
+        function addMessageToChat(message, type) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `flex items-start space-x-3 ${type === 'user' ? 'justify-end' : ''}`;
+
+            if (type === 'user') {
+                messageDiv.innerHTML = `
+                    <div class="bg-green-600 text-white rounded-lg p-4 max-w-md">
+                        <p class="text-sm">${message}</p>
+                    </div>
+                `;
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0">
+                        <svg class="w-5 h-5 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-6-3a2 2 0 11-4 0 2 2 0 014 0zm-2 4a5 5 0 00-4.546 2.916A5.986 5.986 0 0010 16a5.986 5.986 0 004.546-2.084A5 5 0 0010 11z" clip-rule="evenodd"></path>
+                        </svg>
+                    </div>
+                    <div class="bg-white rounded-lg p-4 max-w-md shadow-sm border">
+                        <p class="text-sm text-gray-800">${message}</p>
+                    </div>
+                `;
+            }
+
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function updateChatCharCount() {
+            const input = document.getElementById('chatInput');
+            const count = input.value.length;
+            document.getElementById('charCount').textContent = `${count}/500`;
+        }
+    </script>
+
+    <!-- Chat Modal -->
+    <div id="chatModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] flex flex-col" onclick="event.stopPropagation()">
+            <!-- Modal Header -->
+            <div class="bg-gradient-to-r from-green-600 to-green-700 text-white p-4 flex justify-between items-center rounded-t-lg">
+                <div class="flex items-center">
+                    <div class="w-8 h-8 bg-white bg-opacity-20 rounded-full flex items-center justify-center mr-3">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-6-3a2 2 0 11-4 0 2 2 0 014 0zm-2 4a5 5 0 00-4.546 2.916A5.986 5.986 0 0010 16a5.986 5.986 0 004.546-2.084A5 5 0 0010 11z" clip-rule="evenodd"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="font-semibold">Medical Assistant</div>
+                        <div class="text-sm opacity-90">Brain Health Support</div>
+                    </div>
+                </div>
+                <button onclick="closeChatModal()" class="text-white hover:text-gray-200">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Chat Messages -->
+            <div id="chatMessages" class="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50" style="height: 400px;">
+                <div class="flex items-start space-x-3">
+                    <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0">
+                        <svg class="w-5 h-5 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-6-3a2 2 0 11-4 0 2 2 0 014 0zm-2 4a5 5 0 00-4.546 2.916A5.986 5.986 0 0010 16a5.986 5.986 0 004.546-2.084A5 5 0 0010 11z" clip-rule="evenodd"></path>
+                        </svg>
+                    </div>
+                    <div class="bg-white rounded-lg p-4 shadow-sm border max-w-md">
+                        <p class="text-sm text-gray-800">Hello! I'm your medical assistant specializing in dementia and Alzheimer's disease. I can help you understand brain scan results, provide guidance on next steps, and answer questions about brain health. How can I assist you today?</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Responses -->
+            <div class="px-4 py-3 bg-gray-100 border-t">
+                <div class="mb-2">
+                    <p class="text-sm font-medium text-gray-700">Quick Questions:</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button class="quick-response-btn text-xs bg-blue-100 text-blue-700 px-3 py-2 rounded-full hover:bg-blue-200 transition-colors" data-message="What do my scan results mean?">
+                        Results meaning
+                    </button>
+                    <button class="quick-response-btn text-xs bg-green-100 text-green-700 px-3 py-2 rounded-full hover:bg-green-200 transition-colors" data-message="What should I do next?">
+                        Next steps
+                    </button>
+                    <button class="quick-response-btn text-xs bg-purple-100 text-purple-700 px-3 py-2 rounded-full hover:bg-purple-200 transition-colors" data-message="What are early signs of dementia?">
+                        Early signs
+                    </button>
+                    <button class="quick-response-btn text-xs bg-orange-100 text-orange-700 px-3 py-2 rounded-full hover:bg-orange-200 transition-colors" data-message="How can I improve brain health?">
+                        Brain health
+                    </button>
+                    <button class="quick-response-btn text-xs bg-red-100 text-red-700 px-3 py-2 rounded-full hover:bg-red-200 transition-colors" data-message="Should I see a doctor?">
+                        See doctor?
+                    </button>
+                    <button class="quick-response-btn text-xs bg-yellow-100 text-yellow-700 px-3 py-2 rounded-full hover:bg-yellow-200 transition-colors" data-message="What support is available?">
+                        Support resources
+                    </button>
+                </div>
+            </div>
+
+            <!-- Chat Input -->
+            <div class="p-4 border-t bg-white rounded-b-lg">
+                <div class="flex space-x-3">
+                    <input
+                        type="text"
+                        id="chatInput"
+                        placeholder="Ask about brain health, results, or next steps..."
+                        class="flex-1 border border-gray-300 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                        maxlength="500"
+                    >
+                    <button id="sendChatBtn" class="bg-green-600 text-white p-3 rounded-lg hover:bg-green-700 transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                        </svg>
+                    </button>
+                </div>
+                <div class="mt-2 text-xs text-gray-500" id="charCount">0/500</div>
+            </div>
+
+            <!-- Typing Indicator -->
+            <div id="typingIndicator" class="px-4 py-2 bg-gray-50 border-t hidden">
+                <div class="flex items-center space-x-2 text-sm text-gray-500">
+                    <div class="flex space-x-1">
+                        <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
+                        <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0.1s;"></div>
+                        <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0.2s;"></div>
+                    </div>
+                    <span>Medical assistant is typing...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

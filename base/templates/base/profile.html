@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - Alzheimer Classification</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .fade-in {
+            animation: fadeIn 0.8s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen">
+    <!-- Header -->
+    <header class="bg-white/10 backdrop-blur-md shadow-lg border-b border-white/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center">
+                    <a href="/" class="flex items-center">
+                        <div class="w-10 h-10 bg-white rounded-xl flex items-center justify-center mr-3 shadow-lg">
+                            <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                            </svg>
+                        </div>
+                        <h1 class="text-xl font-bold text-white">Alzheimer Classification</h1>
+                    </a>
+                </div>
+                <nav class="flex space-x-4">
+                    <a href="/analysis/" class="text-white/80 hover:text-white hover:bg-white/10 px-3 py-2 rounded-lg text-sm font-medium transition-all">Analysis</a>
+                    <a href="/medical-chat/" class="text-white/80 hover:text-white hover:bg-white/10 px-3 py-2 rounded-lg text-sm font-medium transition-all">Medical Chat</a>
+                    <a href="/system-status/" class="text-white/80 hover:text-white hover:bg-white/10 px-3 py-2 rounded-lg text-sm font-medium transition-all">System Status</a>
+                    <a href="/profile/" class="bg-white/20 text-white px-3 py-2 rounded-lg text-sm font-medium">Profile</a>
+                    <a href="/logout/" class="text-white/80 hover:text-white hover:bg-white/10 px-3 py-2 rounded-lg text-sm font-medium transition-all">Logout</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="fade-in">
+            <!-- Profile Header -->
+            <div class="text-center mb-8">
+                <div class="w-24 h-24 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-2xl">
+                    <svg class="w-12 h-12 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                    </svg>
+                </div>
+                <h1 class="text-3xl font-bold text-white mb-2">Welcome back, {{ user.username }}!</h1>
+                <p class="text-blue-100">Manage your account and access your medical analysis tools</p>
+            </div>
+
+            <!-- Profile Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6 mb-8">
+                <!-- Account Info Card -->
+                <div class="glass-effect rounded-2xl p-6 card-hover">
+                    <div class="flex items-center mb-4">
+                        <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
+                            <i class="fas fa-user text-blue-600"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-900">Account Information</h3>
+                    </div>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="text-sm font-medium text-gray-600">Username</label>
+                            <p class="text-gray-900 font-medium">{{ user.username }}</p>
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-600">Email</label>
+                            <p class="text-gray-900 font-medium">{{ user.email|default:"Not provided" }}</p>
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-600">Phone Number</label>
+                            <p class="text-gray-900 font-medium">{{ user.phone|default:"Not provided" }}</p>
+                        </div>
+
+                        <div>
+                            <label class="text-sm font-medium text-gray-600">Member Since</label>
+                            <p class="text-gray-900 font-medium">{{ user.date_joined|date:"M j, Y" }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Activity Card -->
+                <div class="glass-effect rounded-2xl p-6 card-hover">
+                    <div class="flex items-center mb-4">
+                        <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center mr-3">
+                            <i class="fas fa-chart-line text-green-600"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-900">Activity Status</h3>
+                    </div>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="text-sm font-medium text-gray-600">Last Login</label>
+                            <p class="text-gray-900 font-medium">{{ user.last_login|date:"M j, Y g:i A" }}</p>
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-600">Account Status</label>
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {% if user.is_active %}bg-green-100 text-green-800{% else %}bg-red-100 text-red-800{% endif %}">
+                                {% if user.is_active %}Active{% else %}Inactive{% endif %}
+                            </span>
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-600">Role</label>
+                            <p class="text-gray-900 font-medium">{% if user.is_staff %}Administrator{% else %}User{% endif %}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+                <!-- Logout Button -->
+                <div class="mt-8 pt-6 border-t border-gray-200">
+                    <div class="flex justify-left">
+                        <a href="/logout/" class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-xl text-white bg-gradient-to-r from-red-600 to-pink-600 hover:from-red-700 hover:to-pink-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 shadow-lg transition-all">
+                            <i class="fas fa-sign-out-alt mr-2"></i>
+                            Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
